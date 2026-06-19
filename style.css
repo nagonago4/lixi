@@ -155,6 +155,168 @@ body {
 .lantern-1 { top: 20px; right: -40px; animation: sway 4s ease-in-out infinite alternate; transform-origin: top center; }
 .lantern-2 { top: 20px; left: -40px; animation: sway 4s ease-in-out infinite alternate-reverse; transform-origin: top center; }
 
+
+/* --- SCREEN 1.5: STORY SCREEN --- */
+#story-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+}
+
+.story-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: background-image 0.8s ease-in-out; /* Smooth scene fade */
+}
+
+.story-overlay-gradient {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 60%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 50%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.btn-story-skip {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  padding: 6px 16px;
+  font-family: var(--font-kids);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn-story-skip:hover {
+  background: #fff;
+  color: #8b0000;
+  transform: scale(1.05);
+}
+
+.story-card {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 88%;
+  max-width: 820px;
+  background: rgba(255, 255, 255, 0.93);
+  border: 5px solid var(--yellow-gold);
+  border-radius: 24px;
+  padding: 20px 25px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.story-progress {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.progress-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #dcdcdc;
+  transition: all 0.3s ease;
+}
+
+.progress-dot.active {
+  background: var(--red-primary);
+  width: 30px;
+  border-radius: 8px;
+}
+
+.story-text-content {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #5d1010;
+  line-height: 1.55;
+  text-align: left;
+  min-height: 80px;
+  word-wrap: break-word;
+}
+
+.story-nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.story-nav {
+  font-family: var(--font-kids);
+  font-size: 1.15rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 18px;
+  padding: 8px 24px;
+  cursor: pointer;
+  color: #fff;
+  background: var(--red-primary);
+  box-shadow: 0 5px 0 #7f0000;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.story-nav:hover {
+  filter: brightness(1.08);
+}
+
+.story-nav:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #7f0000;
+}
+
+#btn-story-prev {
+  background: #78909c;
+  box-shadow: 0 5px 0 #455a64;
+}
+
+#btn-story-prev:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #455a64;
+}
+
+#btn-story-prev.hidden {
+  visibility: hidden; /* Keep layout spacing */
+}
+
+/* Gold/Orange highlight for entering the game on the final slide */
+.btn-story-enter {
+  background: linear-gradient(135deg, #ffca28 0%, #f57f17 100%);
+  box-shadow: 0 5px 0 #e65100;
+  color: #fff;
+}
+
+.btn-story-enter:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #e65100;
+}
+
 /* --- SCREEN 2: MAIN PLAYING SCREEN --- */
 #main-screen {
   justify-content: space-between;

@@ -18,6 +18,26 @@ const TRACKS = [
   { file: 'assets/tet_vui_reo_ca.mp3', name: 'Tết Vui Reo Ca 🏮' }
 ];
 
+// Story scenes dataset
+const STORY_SCENES = [
+  {
+    image: 'assets/s1.png',
+    text: 'Một buổi sáng đầu xuân, ánh nắng ấm áp lan tỏa khắp khu rừng. Sóc nhỏ thức dậy với một niềm vui sướng tột cùng. Tết đã đến thật rồi! Sóc nhỏ đã chuẩn bị những gói hạt dẻ nướng thơm phức để mang đến chúc Tết các bạn trong rừng. 🌰'
+  },
+  {
+    image: 'assets/s2.png',
+    text: 'Điểm đến đầu tiên là nhà của Thỏ con. "Chúc Thỏ con năm mới vui vẻ, hay ăn chóng lớn nhé!" – Sóc nhỏ nói. Thỏ con nhận chiếc bao lì xì đỏ thắm, đôi mắt to tròn lấp lánh niềm vui. "Cảm ơn Sóc nhỏ nhiều nha!" 🐰🧧'
+  },
+  {
+    image: 'assets/s4.png', // Using s4.png because s3.png is not uploaded
+    text: 'Sau đó, cả hai cùng đến nhà Gấu nâu. "Tết này tớ gói được những chiếc bánh chưng nhỏ xíu này đấy, các bạn ăn thử xem sao!" – Gấu nâu hãnh diện khoe. Ba người bạn cùng nhau ngồi quây quần, thưởng thức món bánh chưng dẻo thơm và kể cho nhau nghe những câu chuyện vui về năm cũ. 🐻🎋'
+  },
+  {
+    image: 'assets/s5.png', // Using s5.png because s3.png is not uploaded
+    text: 'Khi màn đêm buông xuống, ba người bạn cùng nhau leo lên đỉnh đồi. Dưới bầu trời đêm đầy sao, những màn pháo hoa rực rỡ sắc màu bùng nổ, báo hiệu một năm mới đã bắt đầu. Họ cùng nhau ước những điều tốt đẹp nhất và cười vang, hạnh phúc vì được cùng nhau đón giao thừa. 🎆✨'
+  }
+];
+
 const DEFAULT_QUESTIONS = [
   {
     id: 1,
@@ -76,15 +96,25 @@ let stars = 0;
 let currentTrackIndex = 0;
 let currentQuestion = null;
 let currentLixiElement = null;
+let currentSceneIndex = 0; // Active scene in Story mode
 
 // UI Elements cache
 const bgMusic = document.getElementById('bg-music');
 const startScreen = document.getElementById('start-screen');
 const mainScreen = document.getElementById('main-screen');
+const storyScreen = document.getElementById('story-screen');
 const btnStart = document.getElementById('btn-start');
 const lixiOverlay = document.getElementById('lixi-overlay');
 const starCount = document.getElementById('star-count');
 const btnAdminTrigger = document.getElementById('btn-admin-trigger');
+
+// Story elements cache
+const storyBg = document.getElementById('story-bg');
+const storyText = document.getElementById('story-text');
+const btnStoryPrev = document.getElementById('btn-story-prev');
+const btnStoryNext = document.getElementById('btn-story-next');
+const btnStorySkip = document.getElementById('btn-story-skip');
+const progressDots = document.querySelectorAll('.progress-dot');
 
 // Music elements
 const btnMusicDisk = document.getElementById('btn-music-disk');
@@ -892,23 +922,102 @@ function deleteQuestion(id) {
   }
 }
 
+// --- STORY ENGINE ---
+function startStory() {
+  // Hide start screen, show story screen
+  startScreen.classList.remove('active');
+  storyScreen.classList.add('active');
+  
+  // Load questions database ahead
+  loadQuestions();
+
+  // Initialize and play background music
+  initMusic();
+  playMusic();
+
+  // Display first scene
+  showStoryScene(0);
+}
+
+function showStoryScene(index) {
+  currentSceneIndex = index;
+  
+  // Smoothly set background image and text
+  storyBg.style.backgroundImage = `url('${STORY_SCENES[index].image}')`;
+  storyText.textContent = STORY_SCENES[index].text;
+  
+  // Update progress dots indicator
+  progressDots.forEach((dot, dotIdx) => {
+    if (dotIdx === index) {
+      dot.classList.add('active');
+    } else {
+      dot.classList.remove('active');
+    }
+  });
+
+  // Navigation button states
+  if (index === 0) {
+    btnStoryPrev.classList.add('hidden');
+  } else {
+    btnStoryPrev.classList.remove('hidden');
+  }
+
+  if (index === STORY_SCENES.length - 1) {
+    btnStoryNext.textContent = "VÀO GAME 🎮";
+    btnStoryNext.classList.add('btn-story-enter');
+  } else {
+    btnStoryNext.textContent = "Tiếp theo ➡";
+    btnStoryNext.classList.remove('btn-story-enter');
+  }
+}
+
+function enterMainGame() {
+  // Transition screen
+  storyScreen.classList.remove('active');
+  mainScreen.classList.add('active');
+
+  // Render envelopes tree
+  renderTree();
+}
+
+// Story Screen event listeners
+btnStoryPrev.addEventListener('click', () => {
+  playSound('click');
+  if (currentSceneIndex > 0) {
+    showStoryScene(currentSceneIndex - 1);
+  }
+});
+
+btnStoryNext.addEventListener('click', () => {
+  playSound('click');
+  if (currentSceneIndex < STORY_SCENES.length - 1) {
+    showStoryScene(currentSceneIndex + 1);
+  } else {
+    enterMainGame();
+  }
+});
+
+btnStorySkip.addEventListener('click', () => {
+  playSound('click');
+  enterMainGame();
+});
+
+// Click on progress dots to navigate directly
+progressDots.forEach((dot, index) => {
+  dot.addEventListener('click', () => {
+    playSound('click');
+    showStoryScene(index);
+  });
+  // Enable clicking the dots
+  dot.style.cursor = 'pointer';
+});
+
 // --- GAME INITIATION ENGINE ---
 btnStart.addEventListener('click', () => {
   // Play start sounds
   initAudioContext();
   playSound('sparkle');
   
-  // Transition screens
-  startScreen.classList.remove('active');
-  mainScreen.classList.add('active');
-
-  // Load questions database
-  loadQuestions();
-
-  // Render envelopes tree
-  renderTree();
-
-  // Initialize and play music
-  initMusic();
-  playMusic();
+  // Start the story narration
+  startStory();
 });

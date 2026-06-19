@@ -32,6 +32,28 @@
       </div>
     </section>
 
+    <!-- Screen 1.5: Story Screen (Narration before entering the game) -->
+    <section id="story-screen" class="game-screen">
+      <div id="story-bg" class="story-bg"></div>
+      <div class="story-overlay-gradient"></div>
+      
+      <button id="btn-story-skip" class="btn-story-skip" aria-label="Bỏ qua truyện">Bỏ qua ➔</button>
+      
+      <div class="story-card">
+        <div class="story-progress">
+          <span class="progress-dot active" data-scene="0"></span>
+          <span class="progress-dot" data-scene="1"></span>
+          <span class="progress-dot" data-scene="2"></span>
+          <span class="progress-dot" data-scene="3"></span>
+        </div>
+        <p id="story-text" class="story-text-content">Nội dung câu chuyện...</p>
+        <div class="story-nav-buttons">
+          <button id="btn-story-prev" class="btn-story-nav hidden">⬅ Quay lại</button>
+          <button id="btn-story-next" class="btn-story-nav">Tiếp theo ➡</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Screen 2: Main Tree Screen -->
     <section id="main-screen" class="game-screen">
       <!-- Main Game Header -->
@@ -48,6 +70,12 @@
       <div id="tree-container">
         <!-- Interactive Lixi items will be dynamically appended here by script.js -->
         <div id="lixi-overlay"></div>
+      </div>
+
+      <!-- Navigation Links for Assignment (Bottom-Left Corner) -->
+      <div class="extra-nav-links" style="position: absolute; bottom: 15px; left: 15px; z-index: 10; display: flex; gap: 10px;">
+        <a href="story.html" style="background: rgba(0, 0, 0, 0.6); color: #fff; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 20px; padding: 6px 14px; font-size: 0.9rem; text-decoration: none; font-weight: bold; font-family: 'Fredoka', sans-serif; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: all 0.2s; pointer-events: auto;">📖 Truyện Tết</a>
+        <a href="music.html" style="background: rgba(0, 0, 0, 0.6); color: #fff; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 20px; padding: 6px 14px; font-size: 0.9rem; text-decoration: none; font-weight: bold; font-family: 'Fredoka', sans-serif; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: all 0.2s; pointer-events: auto;">🎵 Trạm Nhạc</a>
       </div>
 
       <!-- Persistent Music Control Widget (Floating in bottom-right corner) -->

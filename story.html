@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Truyện Cổ Tích Tết: Chuyến Đi Của Sóc Nhỏ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red-primary: #d32f2f;
+      --yellow-gold: #ffca28;
+      --yellow-dark: #c79a00;
+      --font-kids: 'Fredoka', 'Nunito', sans-serif;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle, #8b0000 0%, #3a0000 100%);
+      font-family: var(--font-kids);
+      overflow: hidden;
+    }
+    
+    #story-container {
+      position: relative;
+      width: 100vw;
+      height: 56.25vw;
+      max-width: 177.78vh;
+      max-height: 100vh;
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.7);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    
+    .story-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      transition: background-image 0.8s ease-in-out;
+    }
+    
+    .story-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 50%, rgba(0, 0, 0, 0) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    .btn-action {
+      position: absolute;
+      top: 20px;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-family: var(--font-kids);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: all 0.2s ease;
+    }
+    
+    .btn-action:hover {
+      background: #fff;
+      color: #8b0000;
+      transform: scale(1.05);
+    }
+    
+    .btn-game {
+      left: 20px;
+    }
+    
+    .btn-music {
+      right: 20px;
+    }
+    
+    .story-card {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 88%;
+      max-width: 820px;
+      background: rgba(255, 255, 255, 0.93);
+      border: 5px solid var(--yellow-gold);
+      border-radius: 24px;
+      padding: 20px 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .story-progress {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #dcdcdc;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .progress-dot.active {
+      background: var(--red-primary);
+      width: 30px;
+      border-radius: 8px;
+    }
+    
+    .story-text-content {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #5d1010;
+      line-height: 1.55;
+      text-align: left;
+      min-height: 80px;
+    }
+    
+    .story-nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    
+    .story-nav {
+      font-family: var(--font-kids);
+      font-size: 1.15rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 18px;
+      padding: 8px 24px;
+      cursor: pointer;
+      color: #fff;
+      background: var(--red-primary);
+      box-shadow: 0 5px 0 #7f0000;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    
+    .story-nav:hover {
+      filter: brightness(1.08);
+    }
+    
+    .story-nav:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #7f0000;
+    }
+    
+    #btn-prev {
+      background: #78909c;
+      box-shadow: 0 5px 0 #455a64;
+    }
+    
+    #btn-prev:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #455a64;
+    }
+    
+    #btn-prev.hidden {
+      visibility: hidden;
+    }
+    
+    .btn-enter-game {
+      background: linear-gradient(135deg, #ffca28 0%, #f57f17 100%);
+      box-shadow: 0 5px 0 #e65100;
+      color: #fff;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="story-container">
+    <div id="story-bg" class="story-bg"></div>
+    <div class="story-overlay"></div>
+    
+    <!-- Redirection links -->
+    <a href="index.html" class="btn-action btn-game">🎮 Vào Trò Chơi</a>
+    <a href="music.html" class="btn-action btn-music">🎵 Máy Nghe Nhạc</a>
+    
+    <!-- Story Card -->
+    <div class="story-card">
+      <div class="story-progress">
+        <span class="progress-dot active" onclick="goToScene(0)"></span>
+        <span class="progress-dot" onclick="goToScene(1)"></span>
+        <span class="progress-dot" onclick="goToScene(2)"></span>
+        <span class="progress-dot" onclick="goToScene(3)"></span>
+      </div>
+      <p id="story-text" class="story-text-content"></p>
+      <div class="story-nav-buttons">
+        <button id="btn-prev" class="story-nav hidden" onclick="navigateScene(-1)">⬅ Quay lại</button>
+        <button id="btn-next" class="story-nav" onclick="navigateScene(1)">Tiếp theo ➡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background Music Audio context -->
+  <audio id="bg-music" loop autoplay></audio>
+
+  <script>
+    const STORY_SCENES = [
+      {
+        image: 'assets/s1.png',
+        text: 'Một buổi sáng đầu xuân, ánh nắng ấm áp lan tỏa khắp khu rừng. Sóc nhỏ thức dậy với một niềm vui sướng tột cùng. Tết đã đến thật rồi! Sóc nhỏ đã chuẩn bị những gói hạt dẻ nướng thơm phức để mang đến chúc Tết các bạn trong rừng. 🌰'
+      },
+      {
+        image: 'assets/s2.png',
+        text: 'Điểm đến đầu tiên là nhà của Thỏ con. "Chúc Thỏ con năm mới vui vẻ, hay ăn chóng lớn nhé!" – Sóc nhỏ nói. Thỏ con nhận chiếc bao lì xì đỏ thắm, đôi mắt to tròn lấp lánh niềm vui. "Cảm ơn Sóc nhỏ nhiều nha!" 🐰🧧'
+      },
+      {
+        image: 'assets/s4.png',
+        text: 'Sau đó, cả hai cùng đến nhà Gấu nâu. "Tết này tớ gói được những chiếc bánh chưng nhỏ xíu này đấy, các bạn ăn thử xem sao!" – Gấu nâu hãnh diện khoe. Ba người bạn cùng nhau ngồi quây quần, thưởng thức món bánh chưng dẻo thơm và kể cho nhau nghe những câu chuyện vui về năm cũ. 🐻🎋'
+      },
+      {
+        image: 'assets/s5.png',
+        text: 'Khi màn đêm buông xuống, ba người bạn cùng nhau leo lên đỉnh đồi. Dưới bầu trời đêm đầy sao, những màn pháo hoa rực rỡ sắc màu bùng nổ, báo hiệu một năm mới đã bắt đầu. Họ cùng nhau ước những điều tốt đẹp nhất và cười vang, hạnh phúc vì được cùng nhau đón giao thừa. 🎆✨'
+      }
+    ];
+
+    let currentScene = 0;
+    const storyBg = document.getElementById('story-bg');
+    const storyText = document.getElementById('story-text');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const dots = document.querySelectorAll('.progress-dot');
+
+    function updateScene() {
+      // Set image and text
+      storyBg.style.backgroundImage = `url('${STORY_SCENES[currentScene].image}')`;
+      storyText.textContent = STORY_SCENES[currentScene].text;
+
+      // Update dots
+      dots.forEach((dot, idx) => {
+        if (idx === currentScene) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
+        }
+      });
+
+      // Prev Button visibility
+      if (currentScene === 0) {
+        btnPrev.classList.add('hidden');
+      } else {
+        btnPrev.classList.remove('hidden');
+      }
+
+      // Next Button text and behavior
+      if (currentScene === STORY_SCENES.length - 1) {
+        btnNext.textContent = "Chơi Game 🎮";
+        btnNext.className = "story-nav btn-enter-game";
+      } else {
+        btnNext.textContent = "Tiếp theo ➡";
+        btnNext.className = "story-nav";
+      }
+    }
+
+    function navigateScene(direction) {
+      if (direction === 1 && currentScene === STORY_SCENES.length - 1) {
+        window.location.href = "index.html";
+        return;
+      }
+      currentScene += direction;
+      updateScene();
+    }
+
+    function goToScene(index) {
+      currentScene = index;
+      updateScene();
+    }
+
+    // Initialize
+    updateScene();
+
+    // Auto-play music if allowed, otherwise quiet
+    const bgMusic = document.getElementById('bg-music');
+    const tracks = ['assets/nang_xuan_ben_them.mp3', 'assets/tet_vui_reo_ca.mp3'];
+    bgMusic.src = tracks[Math.floor(Math.random() * tracks.length)];
+    bgMusic.volume = 0.4;
+    
+    // Play on click anywhere on screen (to bypass policy)
+    document.body.addEventListener('click', () => {
+      bgMusic.play();
+    }, { once: true });
+  </script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạm Âm Nhạc Tết: Giai Điệu Mùa Xuân</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red-primary: #d32f2f;
+      --red-light: #ff6659;
+      --yellow-gold: #ffca28;
+      --yellow-dark: #c79a00;
+      --font-kids: 'Fredoka', 'Nunito', sans-serif;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle, #8b0000 0%, #3a0000 100%);
+      font-family: var(--font-kids);
+      overflow: hidden;
+    }
+    
+    #music-container {
+      position: relative;
+      width: 100vw;
+      height: 56.25vw;
+      max-width: 177.78vh;
+      max-height: 100vh;
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.7);
+      border-radius: 16px;
+      overflow: hidden;
+      background: url('assets/background.png') no-repeat center bottom;
+      background-size: cover;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    /* Blurred background overlay to make player pop */
+    .blur-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(139, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      z-index: 1;
+    }
+    
+    .btn-action {
+      position: absolute;
+      top: 20px;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-family: var(--font-kids);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: all 0.2s ease;
+    }
+    
+    .btn-action:hover {
+      background: #fff;
+      color: #8b0000;
+      transform: scale(1.05);
+    }
+    
+    .btn-game {
+      left: 20px;
+    }
+    
+    .btn-story {
+      right: 20px;
+    }
+    
+    .player-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.92);
+      border: 6px solid var(--yellow-gold);
+      border-radius: 30px;
+      padding: 30px 40px;
+      width: 90%;
+      max-width: 480px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .player-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--red-primary);
+      text-shadow: 1px 1px 0 rgba(0,0,0,0.05);
+    }
+    
+    /* Rotating Disk */
+    .disk-container {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin: 5px 0;
+    }
+    
+    .vinyl-disk {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #333 30%, #111 60%, #ffd700 95%, #fff 100%);
+      border: 5px solid #fff;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: spin 8s linear infinite;
+    }
+    
+    .vinyl-disk.paused {
+      animation-play-state: paused;
+    }
+    
+    .disk-center {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: var(--red-primary);
+      border: 2px solid #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      font-size: 1.25rem;
+    }
+    
+    /* Track Info */
+    .track-info {
+      text-align: center;
+      width: 100%;
+    }
+    
+    .now-playing {
+      font-size: 0.85rem;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    
+    .track-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #333;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    /* Playback Controls */
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+      width: 100%;
+    }
+    
+    .btn-control {
+      background: none;
+      border: none;
+      font-size: 2.2rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+    
+    .btn-control:hover {
+      transform: scale(1.15);
+    }
+    
+    .btn-control:active {
+      transform: scale(0.95);
+    }
+    
+    .btn-play {
+      font-size: 3rem;
+      color: var(--red-primary);
+    }
+    
+    /* Volume Bar */
+    .volume-slider-container {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 12px;
+      background: #f5f5f5;
+      padding: 10px 18px;
+      border-radius: 20px;
+      border: 2px solid #e0e0e0;
+    }
+    
+    .volume-icon {
+      font-size: 1.2rem;
+    }
+    
+    .volume-slider {
+      flex: 1;
+      accent-color: var(--red-primary);
+      cursor: pointer;
+      height: 6px;
+      border-radius: 3px;
+    }
+    
+    /* Playlist selection */
+    .playlist {
+      width: 100%;
+      border-top: 2px solid #eee;
+      padding-top: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .playlist-item {
+      padding: 10px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      background: #fdfdfd;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    
+    .playlist-item:hover {
+      background: #fff8e1;
+      border-color: var(--yellow-gold);
+    }
+    
+    .playlist-item.active {
+      background: #ffebee;
+      border-color: var(--red-primary);
+      color: var(--red-primary);
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="music-container">
+    <div class="blur-overlay"></div>
+    
+    <!-- Redirection links -->
+    <a href="index.html" class="btn-action btn-game">🎮 Vào Trò Chơi</a>
+    <a href="story.html" class="btn-action btn-story">📖 Đọc Câu Truyện</a>
+    
+    <div class="player-card">
+      <h2 class="player-title">Giai Điệu Mùa Xuân 🌸</h2>
+      
+      <!-- Disc spinner -->
+      <div class="disk-container">
+        <div id="vinyl-disk" class="vinyl-disk paused">
+          <div class="disk-center">🎵</div>
+        </div>
+      </div>
+      
+      <!-- Track Info -->
+      <div class="track-info">
+        <p class="now-playing">Đang phát nhạc Tết</p>
+        <p id="track-title" class="track-name">Nhấn nút phát để thưởng thức</p>
+      </div>
+      
+      <!-- Music controls -->
+      <div class="controls">
+        <button id="btn-prev" class="btn-control" title="Bài trước">⏮️</button>
+        <button id="btn-play" class="btn-control btn-play" title="Phát/Tạm dừng">▶️</button>
+        <button id="btn-next" class="btn-control" title="Bài tiếp theo">⏭️</button>
+      </div>
+      
+      <!-- Volume Slider -->
+      <div class="volume-slider-container">
+        <span class="volume-icon">🔈</span>
+        <input type="range" id="volume-control" class="volume-slider" min="0" max="1" step="0.05" value="0.5">
+        <span class="volume-icon">🔊</span>
+      </div>
+      
+      <!-- Playlist items -->
+      <div class="playlist">
+        <div class="playlist-item" data-index="0">1. Nắng Xuân Bên Thềm 🌸</div>
+        <div class="playlist-item" data-index="1">2. Tết Vui Reo Ca 🏮</div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio-player" loop></audio>
+
+  <script>
+    const TRACKS = [
+      { file: 'assets/nang_xuan_ben_them.mp3', name: 'Nắng Xuân Bên Thềm 🌸' },
+      { file: 'assets/tet_vui_reo_ca.mp3', name: 'Tết Vui Reo Ca 🏮' }
+    ];
+    
+    let currentTrack = 0;
+    const player = document.getElementById('audio-player');
+    const disk = document.getElementById('vinyl-disk');
+    const trackTitle = document.getElementById('track-title');
+    const btnPlay = document.getElementById('btn-play');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const volumeSlider = document.getElementById('volume-control');
+    const playlistItems = document.querySelectorAll('.playlist-item');
+    
+    function initPlayer() {
+      // Set audio file
+      player.src = TRACKS[currentTrack].file;
+      trackTitle.textContent = TRACKS[currentTrack].name;
+      
+      // Update playlist highlight
+      playlistItems.forEach((item, idx) => {
+        if (idx === currentTrack) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+    }
+    
+    function playMusic() {
+      player.play().then(() => {
+        disk.classList.remove('paused');
+        btnPlay.textContent = '⏸️';
+      }).catch(err => {
+        console.log("Audio play blocked, click required.", err);
+      });
+    }
+    
+    function pauseMusic() {
+      player.pause();
+      disk.classList.add('paused');
+      btnPlay.textContent = '▶️';
+    }
+    
+    function togglePlay() {
+      if (player.paused) {
+        playMusic();
+      } else {
+        pauseMusic();
+      }
+    }
+    
+    function nextTrack() {
+      currentTrack = (currentTrack + 1) % TRACKS.length;
+      initPlayer();
+      playMusic();
+    }
+    
+    function prevTrack() {
+      currentTrack = (currentTrack - 1 + TRACKS.length) % TRACKS.length;
+      initPlayer();
+      playMusic();
+    }
+    
+    // Bind listeners
+    btnPlay.addEventListener('click', togglePlay);
+    btnNext.addEventListener('click', nextTrack);
+    btnPrev.addEventListener('click', prevTrack);
+    
+    player.addEventListener('ended', nextTrack);
+    
+    volumeSlider.addEventListener('input', (e) => {
+      player.volume = parseFloat(e.target.value);
+    });
+    
+    playlistItems.forEach(item => {
+      item.addEventListener('click', () => {
+        currentTrack = parseInt(item.dataset.index, 10);
+        initPlayer();
+        playMusic();
+      });
+    });
+    
+    // Initialize
+    player.volume = 0.5;
+    initPlayer();
+  </script>
+</body>
+</html>
